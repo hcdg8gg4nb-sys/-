@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رحلتي في حفظ سورة الفاتحة 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbf7ff;--card:#fff;--tx:#35214f;--pu:#6d3fa9;--pk:#fbe0ec;--go:#b8892b;--ok:#d9f3e2;--no:#ffd9d9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1d1429;--card:#2a1e3b;--tx:#f4ecff;--pu:#8d5fc9;--pk:#4a2a42;--go:#e2b857;--ok:#1f4a32;--no:#5a2a2e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,Tahoma,sans-serif;line-height:1.7}
+main{max-width:720px;margin:auto;padding:14px}
+header{text-align:center;padding:22px 12px;border:2px solid var(--go);border-radius:160px 160px 18px 18px;background:linear-gradient(var(--pk),var(--card))}
+h1{font-size:1.5rem;margin:6px}
+.orn{color:var(--go);font-size:1.6rem}
+progress{width:100%;height:14px;accent-color:var(--go)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+button,select,input{font:inherit;color:var(--tx);background:var(--card);border:1.5px solid var(--pu);border-radius:12px;padding:8px 14px}
+button{cursor:pointer}
+.main,nav .on{background:var(--pu);color:#fff}
+.card{background:var(--card);border:1px solid var(--go);border-radius:18px;padding:16px;margin:10px 0;text-align:center}
+.q{font-family:'Amiri Quran','Traditional Arabic',serif;font-size:1.7rem;line-height:2.4}
+.big .q{font-size:2.2rem}
+.opts{display:grid;gap:8px}
+.ok{background:var(--ok)!important}.no{background:var(--no)!important}
+.item{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--pu);border-radius:14px;padding:6px;margin:6px 0}
+.item .q{flex:1;font-size:1.35rem}
+.grip{touch-action:none;cursor:grab;padding:10px;font-size:1.4rem}
+#msg{min-height:2em;text-align:center;font-weight:700;color:var(--go)}
+.cert{border:8px double var(--go)}
+</style>
+</head>
+<body>
+<main>
+<header><div class="orn">۞ ✿ ۞</div><h1>رحلتي في حفظ سورة الفاتحة 🌸</h1><div id="stat"></div><progress id="bar" max="7" value="0"></progress></header>
+<nav id="nav"></nav>
+<div id="msg" role="status"></div>
+<section id="view"></section>
+</main>
+<script>
+const A=["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ","ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ","ٱلرَّحْمَٰنِ ٱلرَّحِيمِ","مَٰلِكِ يَوْمِ ٱلدِّينِ","إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ","ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ","صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"];
+const NAMES=["استمعي واحفظي","رددي معي","رتبي الآيات","أكملي الآية","اختبار الحفظ","اختبري حفظك","التحدي النهائي"];
+const $=s=>document.querySelector(s),N=i=>(i+1).toLocaleString('ar-EG');
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+let S={stars:0,done:[],name:""},cur=0;
+try{S=Object.assign(S,JSON.parse(localStorage.fatiha||"{}"))}catch(e){}
+const save=()=>{try{localStorage.fatiha=JSON.stringify(S)}catch(e){}};
+function top_(){
+$("#bar").value=S.done.length;
+$("#stat").textContent=`⭐ ${S.stars}  |  الإنجاز ${Math.round(S.done.length/7*100)}٪`;
+$("#nav").innerHTML="";
+[...NAMES,"شهادتي 🎓"].forEach((n,i)=>{const b=el("button",(S.done.includes(i)?"✅ ":"")+n,()=>go(i));if(i==cur)b.className="on";$("#nav").append(b)});
+}
+function el(t,h,f,c){const e=document.createElement(t);e.innerHTML=h;if(f)e.onclick=f;if(c)e.className=c;return e}
+const say=t=>$("#msg").textContent=t;
+function star(){S.stars++;save();top_();say("⭐ "+mix(["أحسنتِ!","رائعة!","حفظ متقن!"])[0])}
+function done(i){if(!S.done.includes(i))S.done.push(i);save();top_();say(`🌸 أتممتِ مرحلة «${NAMES[i]}»`)}
+const view=()=>$("#view");
+const add=(...e)=>view().append(...e);
+function go(i){stop();cur=i;view().innerHTML="";say("");top_();[listen,repeat,order,()=>quiz(3,blanks()),()=>quiz(4,mixed(6)),recall,()=>quiz(6,final()),cert][i]()}
+
+let au=new Audio(),left=0;
+function stop(){au.pause();au.onended=au.onerror=null}
+function play(i,times){
+stop();left=times;const f="00100"+(i+1)+".mp3";let alt=false;
+au.src="https://everyayah.com/data/Husary_Muallim_128kbps/"+f;
+au.onerror=()=>{if(!alt){alt=true;au.src="https://cdn.islamic.network/quran/audio/128/ar.husary/"+(i+1)+".mp3";au.play().catch(()=>{})}else say("تعذّر تشغيل الصوت، تأكدي من اتصال الإنترنت وافتحي الملف في المتصفح.")};
+au.onended=()=>{heard.add(i);if(heard.size==7)done(0);if(--left>0){au.currentTime=0;au.play()}};
+au.play().catch(()=>{});
+}
+const heard=new Set();
+function listen(){
+const s=el("select",[1,3,5,7].map(n=>`<option value="${n}">التكرار: ${n}</option>`).join(""));
+add(el("p","بصوت الشيخ محمود خليل الحصري (المصحف المعلّم). استمعي إلى الآيات السبع كاملة."),s,el("button","⏹ إيقاف",stop));
+A.forEach((a,i)=>{const c=el("div",`<div class="q">${a} ﴿${N(i)}﴾</div>`,0,"card");c.append(el("button","🔊 استمعي",()=>play(i,+s.value),"main"));add(c)});
+}
+function repeat(){
+const n=Array(7).fill(0);let i=0;
+const draw=()=>{view().innerHTML="";const c=el("div",`<p>الآية ${N(i)}: رددي بصوت واضح ثلاث مرات 🌷</p><div class="q">${A[i]}</div><h2>${"🌸".repeat(n[i])}${"⚪".repeat(3-n[i])}</h2>`,0,"card big");
+c.append(el("button","🔊 استمعي",()=>play(i,1)),el("button","✔ رددتها",()=>{if(n[i]<3&&++n[i]==3){star();if(n.every(x=>x==3))done(1)}draw()},"main"),el("button","الآية التالية",()=>{i=(i+1)%7;say("");draw()}));add(c)};
+draw();
+}
+function order(){
+const list=el("div","");let ids=mix([0,1,2,3,4,5,6]),won=false;
+ids.forEach(i=>{const it=el("div",`<span class="grip">☰</span><span class="q">${A[i]}</span>`,0,"item");it.dataset.i=i;
+it.append(el("button","▲",()=>it.previousElementSibling&&it.previousElementSibling.before(it)),el("button","▼",()=>it.nextElementSibling&&it.nextElementSibling.after(it)));
+const g=it.firstChild;
+g.onpointerdown=e=>g.setPointerCapture(e.pointerId);
+g.onpointermove=e=>{if(!g.hasPointerCapture(e.pointerId))return;const o=[...list.children].find(x=>{const r=x.getBoundingClientRect();return x!=it&&e.clientY>r.top&&e.clientY<r.bottom});if(o)it.compareDocumentPosition(o)&4?o.after(it):o.before(it)};
+list.append(it)});
+add(el("p","اسحبي من ☰ أو استعملي السهمين لترتيب الآيات."),list,el("button","تحققي",()=>{let c=0;[...list.children].forEach((x,k)=>{const r=+x.dataset.i==k;x.classList.toggle("ok",r);x.classList.toggle("no",!r);c+=r});if(c==7){if(!won){won=true;star();done(2)}}else say(`في موضعها الصحيح: ${c} من ٧. حاولي مرة أخرى 💪`)},"main"),el("button","إعادة",()=>go(2)));
+}
+const W=A.join(" ").split(" ");
+function blank(i){const w=A[i].split(" "),k=Math.floor(Math.random()*w.length),a=w[k];w[k]="ـــــ";return{t:"أكملي الآية",q:w.join(" "),a,o:[a,...mix([...new Set(W)].filter(x=>x!=a)).slice(0,3)]}}
+function nextQ(i){return{t:"ما الآية التي تلي؟",q:A[i],a:A[i+1],o:[A[i+1],...mix(A.filter((x,k)=>k!=i&&k!=i+1)).slice(0,3)]}}
+function numQ(i){return{t:"ما ترتيب هذه الآية؟",q:A[i],a:N(i),o:[N(i),...mix([0,1,2,3,4,5,6].filter(k=>k!=i)).slice(0,3).map(N)]}}
+const blanks=()=>mix([0,1,2,3,4,5,6]).map(blank);
+const mixed=n=>mix([nextQ(0),nextQ(2),nextQ(4),numQ(1),numQ(3),numQ(5),blank(2),blank(6)]).slice(0,n);
+const final=()=>mix([...blanks(),...[1,3,5].map(nextQ),numQ(2),numQ(4),numQ(6)]);
+function quiz(stage,qs){
+let k=0,score=0;
+const draw=()=>{view().innerHTML="";say("");
+if(k==qs.length){const pc=Math.round(score/qs.length*100),pass=pc>=80;add(el("div",`<h2>نتيجتك: ${score} من ${qs.length} (${pc}٪)</h2><p>${pass?"🎉 حفظ متقن!":"تحتاجين ٨٠٪ لاجتياز المرحلة، أنتِ قادرة 💜"}</p>`,0,"card"),el("button","إعادة المحاولة",()=>go(stage),"main"));if(pass)done(stage);return}
+const q=qs[k],c=el("div",`<p>سؤال ${k+1} من ${qs.length}: ${q.t}</p><div class="q">${q.q}</div>`,0,"card"),box=el("div","",0,"opts");let answered=false;
+mix(q.o).forEach(o=>box.append(el("button",o,function(){if(answered)return;answered=true;if(o==q.a){score++;this.className="q ok";star()}else{this.className="q no";[...box.children].find(b=>b.textContent==q.a).className="q ok";say("لا بأس، تأملي الإجابة الصحيحة 🌷")}c.append(el("button","التالي",()=>{k++;draw()},"main"))},"q")));
+c.append(box);add(c)};
+draw();
+}
+function recall(){
+let i=0,good=0;
+const draw=()=>{view().innerHTML="";
+if(i==7){add(el("div",`<h2>أتقنتِ ${good} من ٧</h2>`,0,"card"),el("button","إعادة المحاولة",()=>go(5),"main"));if(good==7)done(5);else say("راجعي ثم أعيدي حتى تتقني الآيات كلها 💜");return}
+const start=A[i].split(" ").slice(0,i==6?2:1).join(" ");
+const c=el("div",`<p>الآية ${N(i)}: أكمليها غيبًا بصوت مسموع</p><div class="q">${start} …</div>`,0,"card big");
+const b=el("button","أظهري الآية للتحقق",()=>{b.remove();c.append(el("div",A[i],0,"q"),el("button","✔ قلتها صحيحة",()=>{good++;i++;star();draw()},"main"),el("button","أحتاج مراجعة",()=>{i++;say("");draw()}))},"main");
+c.append(b);add(c)};
+draw();
+}
+function cert(){
+if(S.done.length<7){add(el("div",`<h2>🔒</h2><p>تظهر شهادتك بعد إتمام المراحل السبع. بقي: ${NAMES.filter((n,i)=>!S.done.includes(i)).join("، ")}</p>`,0,"card"));return}
+const c=el("div",`<div class="orn">۞ ✿ ۞</div><h2>شهادة إتقان 🎓</h2><p>تشهد منصة «رحلتي في حفظ سورة الفاتحة» بأن الطالبة</p><h1 id="who"></h1><p>أتمت المراحل السبع بنجاح ونالت ⭐ ${S.stars}<br>بارك الله فيكِ ونفعكِ بالقرآن العظيم<br>${new Date().toLocaleDateString('ar-SA')}</p>`,0,"card cert");
+const inp=el("input","");inp.placeholder="اكتبي اسمك";inp.value=S.name;inp.oninput=()=>{S.name=inp.value;save();c.querySelector("#who").textContent=S.name||"ـــــــــ"};
+add(inp,el("button","طباعة",()=>print()),el("button","بدء رحلة جديدة",()=>{S={stars:0,done:[],name:""};heard.clear();save();go(0)}),c);inp.oninput();
+}
+go(0);
+</script>
+</body>
+</html>
